@@ -109,12 +109,14 @@ tr.us td:first-child{box-shadow:inset 4px 0 var(--teal)}
 .cl{font:600 12px Barlow,sans-serif;color:var(--mut);margin-left:4px}
 tr.cut td{border-top:2px dashed var(--teal)}
 .key{font-size:14px;margin:10px 0 0}
-footer{text-align:center;color:var(--mut);font-size:14px;padding:4px 16px 32px}
+footer{text-align:center;color:var(--mut);font-size:14px;line-height:1.5;padding:4px 16px 32px}
+footer p{margin:0 0 10px}
+footer .rule{margin-bottom:14px}
 footer a{color:var(--ink)}
 </style>
 <section class="card" id="standings"></section>
 </main>
-<footer><div class="rule"><span class="cups sm" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div><span id="upd"></span><br><a href="https://www.nhl.com/islanders/" target="_blank" rel="noopener">Islanders on NHL.com</a><br>Data and video from NHL.com. Not affiliated with the NHL or the New York Islanders.</footer>
+<footer><div class="rule"><span class="cups sm" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div><p id="upd"></p><p><a href="https://www.nhl.com/islanders/" target="_blank" rel="noopener">Islanders on NHL.com</a></p><p>Made with ❤️ and 🤓 by <a href="https://chadmoore.net" target="_blank" rel="noopener">Chad Moore</a> on the seacoast of New Hampshire. LFGI!</p><p>Data and video from NHL.com. Not affiliated with the NHL or the New York Islanders.</p></footer>
 
 <script>(function client() {
   const $ = (s) => document.querySelector(s);
