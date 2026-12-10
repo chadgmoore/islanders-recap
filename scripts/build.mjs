@@ -157,10 +157,36 @@ async function buildRecap(get) {
 }
 // ---------- END buildRecap ----------
 
+// Eastern Conference standings in wild-card format.
+async function buildStandings(get) {
+  const s = await get(`${NHL}/v1/standings/now`);
+  const row = (t) => ({
+    abbrev: t.teamAbbrev?.default, name: t.teamCommonName?.default || t.teamName?.default,
+    gp: t.gamesPlayed, w: t.wins, l: t.losses, otl: t.otLosses, pts: t.points,
+    pct: typeof t.pointPctg === "number" ? t.pointPctg.toFixed(3).replace(/^0/, "") : "",
+    rw: t.regulationWins, streak: t.streakCode ? `${t.streakCode}${t.streakCount}` : "",
+    clinch: t.clinchIndicator || "", us: t.teamAbbrev?.default === TEAM,
+  });
+  const east = (s.standings || []).filter((t) => t.conferenceAbbrev === "E");
+  const div = (abbrev) => east.filter((t) => t.divisionAbbrev === abbrev && !t.wildcardSequence)
+    .sort((a, b) => a.divisionSequence - b.divisionSequence).map(row);
+  const metro = div("M"), atl = div("A");
+  const wild = east.filter((t) => t.wildcardSequence > 0).sort((a, b) => a.wildcardSequence - b.wildcardSequence).map(row);
+  return {
+    asOf: s.standingsDateTimeUtc || null,
+    groups: [
+      { title: "Metropolitan", teams: metro },
+      { title: "Atlantic", teams: atl },
+      { title: "Wild card", teams: wild, cutAfter: 2 },
+    ],
+  };
+}
+
 const out = new URL("../recap.json", import.meta.url);
 const data = await buildRecap(getJson);
+data.standings = await buildStandings(getJson).catch((e) => { console.log("Standings failed:", e.message); return null; });
 const prev = await readFile(out, "utf8").then(JSON.parse).catch(() => null);
-if (prev && JSON.stringify(prev.game) === JSON.stringify(data.game)) {
+if (prev && JSON.stringify({ ...prev, updated: 0 }) === JSON.stringify({ ...data, updated: 0 })) {
   console.log("No change.");
 } else {
   await writeFile(out, JSON.stringify({ updated: new Date().toISOString(), ...data }, null, 1) + "\n");

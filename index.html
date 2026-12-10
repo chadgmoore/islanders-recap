@@ -27,11 +27,17 @@ header{background:var(--navy);color:var(--white)}
 .bar{max-width:900px;margin:0 auto;padding:22px max(4vw,16px) 20px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
 h1{font-weight:800;font-size:clamp(28px,5vw,40px);line-height:1;margin:0}
 h1 span{color:var(--teal)}
+.ttl{display:flex;align-items:center;gap:16px}
+.cups{display:inline-flex;gap:5px;flex:none}
+.cups i{width:7px;height:30px;background:var(--teal);transform:skewX(-18deg);border-radius:1px}
+.cups.sm i{width:5px;height:16px;background:var(--gray)}
+.rule{display:flex;align-items:center;gap:14px;color:var(--mut)}
+.rule::before,.rule::after{content:"";flex:1;height:1px;background:var(--line)}
 /* the sleeve: white, teal, navy */
 .sleeve{height:22px;background:linear-gradient(var(--white) 0 7px,var(--teal) 7px 15px,var(--navy) 15px)}
 </style>
 <header>
-  <div class="bar"><h1>Islanders <span>Recap</span></h1><a class="cta" id="gc" href="https://www.nhl.com/islanders/" target="_blank" rel="noopener">Full game on NHL.com</a></div>
+  <div class="bar"><div class="ttl"><span class="cups" aria-hidden="true"><i></i><i></i><i></i><i></i></span><h1>Islanders <span>Recap</span></h1></div><a class="cta" id="gc" href="https://www.nhl.com/islanders/" target="_blank" rel="noopener">Full game on NHL.com</a></div>
   <div class="sleeve" aria-hidden="true"></div>
 </header>
 
@@ -96,15 +102,19 @@ tr.us td:first-child{box-shadow:inset 4px 0 var(--teal)}
 <section class="card" id="goalies"></section>
 
 <style>
-.notes{list-style:none;margin:0;padding:0}
-.notes li{padding:10px 0;border-top:1px solid var(--line)}
-.notes b{font:800 15px Oxanium,sans-serif;margin-right:6px}
+#standings h3{font:800 16px Oxanium,sans-serif;margin:18px 0 4px}
+#standings h3:first-of-type{margin-top:4px}
+#standings table{margin-bottom:4px}
+#standings td.tn{font-weight:600}
+.cl{font:600 12px Barlow,sans-serif;color:var(--mut);margin-left:4px}
+tr.cut td{border-top:2px dashed var(--teal)}
+.key{font-size:14px;margin:10px 0 0}
 footer{text-align:center;color:var(--mut);font-size:14px;padding:4px 16px 32px}
 footer a{color:var(--ink)}
 </style>
-<section class="card" id="notes"></section>
+<section class="card" id="standings"></section>
 </main>
-<footer><span id="upd"></span><br><a href="https://www.nhl.com/islanders/" target="_blank" rel="noopener">Islanders on NHL.com</a><br>Data and video from NHL.com. Not affiliated with the NHL or the New York Islanders.</footer>
+<footer><div class="rule"><span class="cups sm" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div><span id="upd"></span><br><a href="https://www.nhl.com/islanders/" target="_blank" rel="noopener">Islanders on NHL.com</a><br>Data and video from NHL.com. Not affiliated with the NHL or the New York Islanders.</footer>
 
 <script>(function client() {
   const $ = (s) => document.querySelector(s);
@@ -141,10 +151,19 @@ footer a{color:var(--ink)}
       ${g.goalies.map((k) => `<tr class="${k.us ? "us" : ""}"><td><b>${esc(k.team)}</b> ${esc(k.name)}${k.decision ? `<span class="dec ${esc(k.decision)}">${esc(k.decision)}</span>` : ""}</td><td class="n">${esc(k.shots)}</td><td class="n">${esc(k.saves)}</td><td class="n">${esc(k.ga)}</td><td class="n">${esc(k.svp)}</td><td class="n">${esc(k.toi)}</td></tr>`).join("")}
       </tbody></table></div>`;
 
-    $("#notes").innerHTML = `<h2>Noteworthy</h2>` + (g.notes.length
-      ? `<ul class="notes">${g.notes.map((n) => `<li><b>${esc(n.kind)}</b>${esc(n.text)}${n.at ? ` <span class="muted">· ${esc(n.at)}</span>` : ""}</li>`).join("")}</ul>`
-      : `<p class="muted">Nothing unusual: no fights, majors, ejections, hat tricks or shutouts.</p>`);
     $("#gc").href = g.gamecenter;
+  }
+
+  function standings(s) {
+    const el = $("#standings");
+    if (!s || !s.groups) { el.hidden = true; return; }
+    el.hidden = false;
+    const head = `<thead><tr><th>Team</th><th>GP</th><th>W</th><th>L</th><th>OTL</th><th>PTS</th><th>P%</th><th>RW</th><th>Strk</th></tr></thead>`;
+    const tr = (t, i, cut) => `<tr class="${t.us ? "us" : ""}${cut && i === cut ? " cut" : ""}"><td class="tn">${esc(t.name)}${t.clinch ? `<span class="cl">${esc(t.clinch)}</span>` : ""}</td>
+      <td class="n">${esc(t.gp)}</td><td class="n">${esc(t.w)}</td><td class="n">${esc(t.l)}</td><td class="n">${esc(t.otl)}</td><td class="n"><b>${esc(t.pts)}</b></td><td class="n">${esc(t.pct)}</td><td class="n">${esc(t.rw)}</td><td class="n">${esc(t.streak)}</td></tr>`;
+    el.innerHTML = `<h2>Eastern Conference</h2>` + s.groups.map((g) => `<h3>${esc(g.title)}</h3>
+      <div class="scroll"><table>${head}<tbody>${g.teams.map((t, i) => tr(t, i, g.cutAfter)).join("")}</tbody></table></div>`).join("")
+      + `<p class="key muted">Top three in each division plus two wild cards make the playoffs. Teams below the dashed line are out as of today.</p>`;
   }
 
   async function load() {
@@ -154,6 +173,7 @@ footer a{color:var(--ink)}
       if (data.error) throw new Error(data.error);
       if (!data.game) { $("#head").innerHTML = `<p class="when">No finished Islanders games yet this season.</p>`; return; }
       render(data.game);
+      standings(data.standings);
       $("#upd").textContent = data.updated ? "Updated " + new Date(data.updated).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
       $("#err").hidden = true;
     } catch (e) {
