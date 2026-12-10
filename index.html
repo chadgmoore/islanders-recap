@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Islanders Recap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#06182e);--card:light-dark(#fff,#0c2647);--ink:light-dark(#0b1b2e,#eaf1fb);--mut:light-dark(#5a6b80,#9fb3cc);--blue:#00539b;--orange:#f47d30;--line:light-dark(#dde5ef,#1c3a62);--hi:light-dark(#fff4ec,#16304f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+header{background:var(--blue);color:#fff;padding:22px max(5vw,16px);border-bottom:6px solid var(--orange);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{font:700 clamp(30px,5vw,44px)/1 Oswald,Impact,sans-serif;margin:0}
+header a{color:#fff;font-weight:600}
+main{max-width:860px;margin:0 auto;padding:22px max(4vw,14px) 40px;display:grid;gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+h2{font:700 22px Oswald,sans-serif;margin:0 0 8px}
+.lbl{color:var(--mut);margin:0 0 12px;text-align:center}
+.match{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
+.tm{display:grid;justify-items:center;text-align:center;gap:2px}
+.tm img{width:72px;height:72px}.tm b{font:700 20px Oswald,sans-serif}.tm span{color:var(--mut);font-size:14px}
+.sc{font:700 clamp(48px,11vw,76px)/1.05 Oswald,sans-serif}.tm small{color:var(--mut)}
+.at{color:var(--mut);font:500 20px Oswald,sans-serif}
+.res{text-align:center;font:700 20px Oswald,sans-serif;margin:14px 0 0}.res.w{color:#1c8a4a}.res.l{color:#b3263a}.res.otl{color:#a07d12}
+.vid{position:relative;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+a{color:var(--blue)}@media (prefers-color-scheme:dark){a{color:#8cc4ff}}:root[data-theme=dark] a{color:#8cc4ff}
+.muted{color:var(--mut)}
+.goals{list-style:none;padding:0;margin:0}
+.goals li{display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;gap:10px;padding:10px 4px;border-top:1px solid var(--line)}
+.goals li.us,tr.us{background:var(--hi)}.t{color:var(--mut);font-size:14px;white-space:nowrap}.s{font-weight:600;white-space:nowrap}
+em{font-style:normal;font-size:12px;font-weight:700;color:var(--orange)}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}
+th{font-size:13px;color:var(--mut);font-weight:600;border-top:0}
+.notes{margin:0;padding-left:1.1em}.notes li{margin:6px 0}
+#err{background:#b3263a;color:#fff;padding:12px 16px;border-radius:10px;margin:0}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 28px}
+</style></head><body>
+<header><h1>Islanders Recap</h1><a id="gc" href="https://www.nhl.com/islanders/" target="_blank" rel="noopener">Full game on NHL.com</a></header>
+<main>
+<p id="err" hidden></p>
+<section class="card" id="head"><p class="muted">Loading the latest game…</p></section>
+<section class="card" id="video"></section>
+<section class="card" id="goals"></section>
+<section class="card" id="goalies"></section>
+<section class="card" id="notes"></section>
+</main>
+<footer><span id="upd"></span><br><a href="https://www.nhl.com/islanders/" target="_blank" rel="noopener">Islanders on NHL.com</a><br>Data and video from NHL.com. Not affiliated with the NHL or the New York Islanders.</footer>
+<script>(function client() {
+  const $ = (s) => document.querySelector(s);
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const safeUrl = (u) => /^https:\/\//.test(u || "") ? esc(u) : "#";
+
+  function team(t) {
+    return `<div class="tm${t.us ? " us" : ""}">${t.logo ? `<img src="${safeUrl(t.logo)}" alt="" width="72" height="72">` : ""}
+      <b>${esc(t.abbrev)}</b><span>${esc(t.place)} ${esc(t.name)}</span>
+      <strong class="sc">${esc(t.score)}</strong><small>${esc(t.sog)} shots</small></div>`;
+  }
+
+  function render(g) {
+    const d = new Date(g.date);
+    const tag = { W: "Win", L: "Loss", OTL: g.lastType === "SO" ? "Shootout loss" : "Overtime loss" }[g.result];
+    const extra = g.lastType !== "REG" && g.result === "W" ? ` in ${g.lastType === "SO" ? "a shootout" : "overtime"}` : "";
+    $("#head").innerHTML = `<p class="lbl">${esc(d.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" }))}${g.venue ? " · " + esc(g.venue) : ""}</p>
+      <div class="match">${team(g.away)}<span class="at">@</span>${team(g.home)}</div>
+      <p class="res ${g.result.toLowerCase()}">${esc(tag + extra)}</p>`;
+
+    $("#video").innerHTML = g.video
+      ? `<h2>${esc(g.video.label)}</h2><p class="muted">${esc(g.video.broadcast)}${g.video.minutes ? " · " + g.video.minutes + " min" : ""}${g.video.ours ? "" : " · no Islanders broadcast was posted"}</p>
+         <div class="vid"><iframe src="${safeUrl(g.video.embed)}" title="${esc(g.video.label)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+         <p><a href="${safeUrl(g.video.link)}" target="_blank" rel="noopener">Watch on NHL.com</a></p>`
+      : `<h2>Video</h2><p class="muted">The recap and condensed game aren't posted yet. They usually appear within an hour or two of the final horn.</p>`;
+
+    $("#goals").innerHTML = `<h2>Scoring</h2>` + (g.goals.length ? `<ol class="goals">${g.goals.map((x) => `
+      <li class="${x.team === "NYI" ? "us" : ""}"><span class="t">${esc(x.period)} ${esc(x.time)}</span>
+      <span><b>${esc(x.team)}</b> ${esc(x.scorer)} <span class="muted">(${esc(x.scorerTotal)})</span>${x.strength ? ` <em>${esc(x.strength)}</em>` : ""}${x.emptyNet ? " <em>EN</em>" : ""}
+      <br><small>${x.assists.length ? "Assists: " + x.assists.map((a) => `${esc(a.name)} (${esc(a.total)})`).join(", ") : "Unassisted"}</small></span>
+      <span class="s">${esc(x.score)}</span></li>`).join("")}</ol>` : `<p class="muted">No goals.</p>`);
+
+    $("#goalies").innerHTML = `<h2>Goaltenders</h2><div class="scroll"><table><thead><tr><th>Goalie</th><th>Shots</th><th>Saves</th><th>GA</th><th>SV%</th><th>TOI</th></tr></thead><tbody>
+      ${g.goalies.map((k) => `<tr class="${k.us ? "us" : ""}"><td><b>${esc(k.team)}</b> ${esc(k.name)}${k.decision ? ` <em>${esc(k.decision)}</em>` : ""}</td><td>${esc(k.shots)}</td><td>${esc(k.saves)}</td><td>${esc(k.ga)}</td><td>${esc(k.svp)}</td><td>${esc(k.toi)}</td></tr>`).join("")}
+      </tbody></table></div>`;
+
+    $("#notes").innerHTML = `<h2>Noteworthy</h2>` + (g.notes.length
+      ? `<ul class="notes">${g.notes.map((n) => `<li><b>${esc(n.kind)}</b> ${esc(n.text)}${n.at ? ` <span class="muted">· ${esc(n.at)}</span>` : ""}</li>`).join("")}</ul>`
+      : `<p class="muted">Nothing unusual: no fights, majors, ejections, hat tricks or shutouts.</p>`);
+    $("#gc").href = g.gamecenter;
+  }
+
+  async function load() {
+    try {
+      const r = await fetch("recap.json?t=" + Date.now());
+      const data = await r.json();
+      if (data.error) throw new Error(data.error);
+      if (!data.game) { $("#head").innerHTML = `<p class="muted">No finished Islanders games yet this season.</p>`; return; }
+      render(data.game); $("#upd").textContent = data.updated ? "Updated " + new Date(data.updated).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
+      $("#err").hidden = true;
+    } catch (e) {
+      $("#err").hidden = false;
+      $("#err").textContent = "Couldn't load the recap (" + e.message + "). Try refreshing in a minute.";
+    }
+  }
+  load();
+  setInterval(() => { if (!document.hidden) load(); }, 10 * 60e3);
+})();</script>
+</body></html>
