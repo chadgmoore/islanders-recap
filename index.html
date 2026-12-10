@@ -71,7 +71,10 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 28px}
          <p><a href="${safeUrl(g.video.link)}" target="_blank" rel="noopener">Watch on NHL.com</a></p>`
       : `<h2>Video</h2><p class="muted">The recap and condensed game aren't posted yet. They usually appear within an hour or two of the final horn.</p>`;
 
-    $("#goals").innerHTML = `<h2>Scoring</h2>` + (g.goals.length ? `<ol class="goals">${g.goals.map((x) => `
+    $("#goals").innerHTML = `<h2>Scoring</h2>` + (g.goals.length ? `<ol class="goals">${g.goals.map((x) => x.shootout ? `
+      <li class="${x.team === "NYI" ? "us" : ""}"><span class="t">Shootout</span>
+      <span><b>${esc(x.team)}</b> ${esc(x.scorer)}<br><small>Shootout winner</small></span>
+      <span class="s">${esc(x.score)}</span></li>` : `
       <li class="${x.team === "NYI" ? "us" : ""}"><span class="t">${esc(x.period)} ${esc(x.time)}</span>
       <span><b>${esc(x.team)}</b> ${esc(x.scorer)} <span class="muted">(${esc(x.scorerTotal)})</span>${x.strength ? ` <em>${esc(x.strength)}</em>` : ""}${x.emptyNet ? " <em>EN</em>" : ""}
       <br><small>${x.assists.length ? "Assists: " + x.assists.map((a) => `${esc(a.name)} (${esc(a.total)})`).join(", ") : "Unassisted"}</small></span>

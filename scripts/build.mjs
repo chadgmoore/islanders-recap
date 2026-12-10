@@ -65,6 +65,7 @@ async function buildRecap(get) {
         strength: x.strength && x.strength !== "ev" ? x.strength.toUpperCase() : "",
         emptyNet: x.goalModifier === "empty-net",
         score: `${x.awayScore}–${x.homeScore}`,
+        shootout: p.periodDescriptor?.periodType === "SO",
       });
     }
   }
@@ -79,7 +80,7 @@ async function buildRecap(get) {
         team: abbrev, us: abbrev === TEAM, name: people[k.playerId]?.name || k.name?.default,
         shots: k.shotsAgainst, saves: k.saves, ga: k.goalsAgainst,
         svp: typeof k.savePctg === "number" ? k.savePctg.toFixed(3).replace(/^0/, "") : "",
-        toi: k.toi, decision: k.decision || "",
+        toi: k.toi, decision: k.decision === "O" ? "OTL" : k.decision || "",
       });
     }
   }
@@ -111,7 +112,7 @@ async function buildRecap(get) {
       notes.push({ kind: "Shutout", text: gs.length === 1 ? `${gs[0].name} (${t.abbrev}), ${gs[0].saves} saves` : `Combined shutout for ${t.abbrev}`, at: "" });
     }
   }
-  if (lastType === "SO") notes.push({ kind: "Shootout", text: `Decided in a shootout`, at: "" });
+  if (lastType === "SO") notes.push({ kind: "Shootout", text: `${(away.score > home.score ? away : home).name} won the shootout`, at: "" });
   const pulled = goalies.filter((x) => x.toi && goalies.filter((y) => y.team === x.team).length > 1);
   if (pulled.length) notes.push({ kind: "Goalie change", text: [...new Set(pulled.map((x) => x.team))].map((t) => `${t} used two goalies`).join("; "), at: "" });
 
