@@ -112,6 +112,7 @@ tr.us td:first-child{box-shadow:inset 4px 0 var(--teal)}
 <style>
 #standings h3{font:800 16px Oxanium,sans-serif;margin:18px 0 4px}
 #standings h3:first-of-type{margin-top:4px}
+.asof{margin:-6px 0 8px;font-size:15px}
 #standings table{margin-bottom:4px}
 #standings td.tn{font-weight:600}
 .cl{font:600 12px Barlow,sans-serif;color:var(--mut);margin-left:4px}
@@ -184,7 +185,8 @@ footer a{color:var(--ink)}
     const head = `<thead><tr><th>Team</th><th>GP</th><th>W</th><th>L</th><th>OTL</th><th>PTS</th><th>P%</th><th>RW</th><th>Strk</th></tr></thead>`;
     const tr = (t, i, cut) => `<tr class="${t.us ? "us" : ""}${cut && i === cut ? " cut" : ""}"><td class="tn">${esc(t.name)}${t.clinch ? `<span class="cl">${esc(t.clinch)}</span>` : ""}</td>
       <td class="n">${esc(t.gp)}</td><td class="n">${esc(t.w)}</td><td class="n">${esc(t.l)}</td><td class="n">${esc(t.otl)}</td><td class="n"><b>${esc(t.pts)}</b></td><td class="n">${esc(t.pct)}</td><td class="n">${esc(t.rw)}</td><td class="n">${esc(t.streak)}</td></tr>`;
-    el.innerHTML = `<h2>Eastern Conference</h2>` + s.groups.map((g) => `<h3>${esc(g.title)}</h3>
+    const asOf = s.updated ? new Date(s.updated).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" }) : "";
+    el.innerHTML = `<h2>Eastern Conference</h2>${asOf ? `<p class="asof muted">Standings as of ${esc(asOf)}</p>` : ""}` + s.groups.map((g) => `<h3>${esc(g.title)}</h3>
       <div class="scroll"><table>${head}<tbody>${g.teams.map((t, i) => tr(t, i, g.cutAfter)).join("")}</tbody></table></div>`).join("")
       + `<p class="key muted">Top three in each division plus two wild cards make the playoffs. Teams below the dashed line are out as of today.</p>`;
   }

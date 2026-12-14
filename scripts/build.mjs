@@ -31,7 +31,7 @@ async function buildRecap(get) {
     const home = upcoming.homeTeam.abbrev === TEAM;
     const o = home ? upcoming.awayTeam : upcoming.homeTeam;
     return {
-      date: upcoming.startTimeUTC, home, venue: upcoming.venue?.default || "",
+      id: upcoming.id, date: upcoming.startTimeUTC, home, venue: upcoming.venue?.default || "",
       live: ["LIVE", "CRIT"].includes(upcoming.gameState),
       tbd: upcoming.gameScheduleState && upcoming.gameScheduleState !== "OK" ? upcoming.gameScheduleState : "",
       opp: { abbrev: o.abbrev, place: o.placeName?.default || "", name: o.commonName?.default || "" },
@@ -188,6 +188,7 @@ async function buildStandings(get) {
   const wild = east.filter((t) => t.wildcardSequence > 0).sort((a, b) => a.wildcardSequence - b.wildcardSequence).map(row);
   return {
     asOf: s.standingsDateTimeUtc || null,
+    updated: new Date().toISOString(),
     groups: [
       { title: "Metropolitan", teams: metro },
       { title: "Atlantic", teams: atl },

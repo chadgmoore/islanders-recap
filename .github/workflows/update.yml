@@ -1,9 +1,7 @@
 name: Update recap
 
 on:
-  schedule:
-    - cron: "7,37 * * * *"   # every 30 minutes (GitHub may run it a few minutes late)
-  workflow_dispatch:          # lets you run it by hand from the Actions tab
+  workflow_dispatch:   # started by the Cloudflare scheduler (scheduler/worker.js) or by hand from the Actions tab
   push:
     branches: [main]
 
