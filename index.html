@@ -62,10 +62,18 @@ h2{font-weight:800;font-size:22px;margin:0 0 12px}
 .res{display:flex;justify-content:center;margin-top:16px}
 .chip{font:800 15px Oxanium,sans-serif;padding:6px 14px;border-radius:999px;background:#2a3560;color:var(--white)}
 .chip.w{background:var(--teal);color:var(--navy)}
+/* next game: a strip joined to the bottom of the scoreboard */
+#head.joined{border-radius:12px 12px 0 0}
+#next{margin-top:-18px;background:var(--navy-2);color:var(--white);border-radius:0 0 12px 12px;padding:14px 22px;display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;border-top:1px solid #26305a}
+#next .k{font:800 14px Oxanium,sans-serif;color:var(--teal)}
+#next .vs{font:800 18px Oxanium,sans-serif}
+#next .d{color:var(--gray)}
+#next .live{font:800 12px Oxanium,sans-serif;background:var(--teal);color:var(--navy);padding:2px 8px;border-radius:999px}
 </style>
 <main>
 <p id="err" hidden></p>
 <section class="card" id="head"><p class="when">Loading the latest game…</p></section>
+<section id="next" hidden></section>
 
 <style>
 .vid{position:relative;aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden;margin:4px 0 16px}
@@ -156,6 +164,19 @@ footer a{color:var(--ink)}
     $("#gc").href = g.gamecenter;
   }
 
+  function nextGame(n) {
+    const el = $("#next");
+    $("#head").classList.toggle("joined", !!n);
+    if (!n) { el.hidden = true; return; }
+    const d = new Date(n.date);
+    const day = d.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
+    const time = n.tbd ? "Time TBD" : d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+    el.hidden = false;
+    el.innerHTML = `<span class="k">Next game</span>${n.live ? `<span class="live">Live now</span>` : ""}
+      <span class="vs">${n.home ? "vs" : "@"} ${esc(n.opp.place)} ${esc(n.opp.name)}</span>
+      <span class="d">${esc(day)} · ${esc(time)}${n.venue ? " · " + esc(n.venue) : ""}</span>`;
+  }
+
   function standings(s) {
     const el = $("#standings");
     if (!s || !s.groups) { el.hidden = true; return; }
@@ -173,8 +194,10 @@ footer a{color:var(--ink)}
       const r = await fetch("recap.json?t=" + Date.now());
       const data = await r.json();
       if (data.error) throw new Error(data.error);
+      nextGame(data.next);
       if (!data.game) { $("#head").innerHTML = `<p class="when">No finished Islanders games yet this season.</p>`; return; }
       render(data.game);
+      nextGame(data.next);
       standings(data.standings);
       $("#upd").textContent = data.updated ? "Updated " + new Date(data.updated).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
       $("#err").hidden = true;

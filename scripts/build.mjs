@@ -25,7 +25,20 @@ async function buildRecap(get) {
     .filter((g) => FINAL.includes(g.gameState))
     .sort((a, b) => a.startTimeUTC.localeCompare(b.startTimeUTC));
   const g = done[done.length - 1];
-  if (!g) return { game: null };
+  const upcoming = (sched.games || []).filter((x) => !FINAL.includes(x.gameState))
+    .sort((a, b) => a.startTimeUTC.localeCompare(b.startTimeUTC))[0];
+  const next = upcoming ? (() => {
+    const home = upcoming.homeTeam.abbrev === TEAM;
+    const o = home ? upcoming.awayTeam : upcoming.homeTeam;
+    return {
+      date: upcoming.startTimeUTC, home, venue: upcoming.venue?.default || "",
+      live: ["LIVE", "CRIT"].includes(upcoming.gameState),
+      tbd: upcoming.gameScheduleState && upcoming.gameScheduleState !== "OK" ? upcoming.gameScheduleState : "",
+      opp: { abbrev: o.abbrev, place: o.placeName?.default || "", name: o.commonName?.default || "" },
+      link: `https://www.nhl.com/gamecenter/${upcoming.id}`,
+    };
+  })() : null;
+  if (!g) return { game: null, next };
 
   const base = `${NHL}/v1/gamecenter/${g.id}`;
   const [land, box, pbp, rail] = await Promise.all([
@@ -153,6 +166,7 @@ async function buildRecap(get) {
       away, home, result, lastType, goals, goalies, notes, video,
       gamecenter: `https://www.nhl.com/gamecenter/${g.id}`,
     },
+    next,
   };
 }
 // ---------- END buildRecap ----------
